@@ -27,7 +27,8 @@ type ApiRes<T> = ApiOk<T> | ApiErr;
 type AvatarStatus = "pending" | "processing" | "done" | "failed";
 
 export default function Home() {
-  // 姝ラ鐘舵??  const [videoMeta, setVideoMeta] = useState<VideoMeta | undefined>();
+  // 步骤状态
+  const [videoMeta, setVideoMeta] = useState<VideoMeta | undefined>();
   const [originalText, setOriginalText] = useState("");
   const [rewritten, setRewritten] = useState("");
   const [videoUrl, setVideoUrl] = useState<string | undefined>();
@@ -36,7 +37,7 @@ export default function Home() {
   const [avatarError, setAvatarError] = useState<string | undefined>();
   const [avatarWarning, setAvatarWarning] = useState<string | undefined>();
 
-  // BGM + 灏侀潰
+  // BGM + 封面
   const [bgmUrl, setBgmUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
   const [coverText, setCoverText] = useState<string>("");
@@ -44,7 +45,7 @@ export default function Home() {
   const [publishDesc, setPublishDesc] = useState<string>("");
   const [publishTags, setPublishTags] = useState<string[]>([]);
 
-  // 鍔犺浇
+  // 加载
   const [parsing, setParsing] = useState(false);
   const [rewriting, setRewriting] = useState(false);
   const [avatarLoading, setAvatarLoading] = useState(false);
@@ -54,10 +55,11 @@ export default function Home() {
   } | null>(null);
   const [autoRewritePending, setAutoRewritePending] = useState(false);
 
-  // 鍏ㄥ眬閿欒
+  // 全局错误
   const [globalError, setGlobalError] = useState<string | null>(null);
 
-  // 鎮诞宸ヤ綔tooltip 鈥攃lick toggle + 鐐瑰闈㈠叧  const [workflowOpen, setWorkflowOpen] = useState(false);
+  // 悬浮工作流 tooltip —— click toggle + 点外面关
+  const [workflowOpen, setWorkflowOpen] = useState(false);
   const workflowRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!workflowOpen) return;
@@ -75,14 +77,14 @@ export default function Home() {
     () => [
       {
         id: "link",
-        label: "寮?濮嬭В鏋?,
-        hint: "绮樿创鎶栭煶鍒嗕韩閾炬帴锛岃嚜鍔ㄦ棤姘村嵃瑙ｆ瀽",
+        label: "开始解析",
+        hint: "自动提取原视频口播内容",
         status: parsing ? "active" : videoMeta ? "done" : "pending",
       },
       {
         id: "video",
-        label: "杞啓鏂囨",
-        hint: "鑷姩鎻愬彇鍘熻棰戝彛鎾唴瀹?,
+        label: "转写文案",
+        hint: "自动提取原视频口播内容",
         status: originalText
           ? "done"
           : videoMeta
@@ -91,8 +93,8 @@ export default function Home() {
       },
       {
         id: "rewrite",
-        label: "浠垮啓鏀瑰啓",
-        hint: "鎸夊師鑺傚鏀瑰啓涓哄彲蹇电ǹ",
+        label: "仿写改写",
+        hint: "按原爆款改写为可发",
         status: rewritten
           ? "done"
           : originalText
@@ -101,38 +103,38 @@ export default function Home() {
       },
       {
         id: "avatar",
-        label: "鏁板瓧浜烘垚鐗?,
-        hint: "涓婁紶鐪熶汉鍑洪暅鐭棰?+ 鐑у綍瀛楀箷",
+        label: "数字人成片",
+        hint: "上传真人出镜短视频 + 烧录字幕",
         status: videoUrl ? "done" : rewritten ? "active" : "pending",
       },
       {
         id: "bgm",
-        label: "BGM 閰嶄箰",
-        hint: "浠庢洸搴撻殢鏈?/ 璇曞惉 / 閫変腑",
+        label: "BGM 配乐",
+        hint: "从曲库随机 / 试听 / 选中",
         status: bgmUrl ? "done" : videoUrl ? "active" : "pending",
       },
       {
         id: "cover",
-        label: "灏侀潰鐢熸垚",
-        hint: "棣栧抚 + 鑹烘湳路 澶氶鏍奸殢,
+        label: "封面生成",
+        hint: "首帧 + 艺术字 · 多风格随机",
         status: coverUrl ? "done" : videoUrl ? "active" : "pending",
       },
       {
         id: "publish",
-        label: "涓?閿彂甯?,
-        hint: "鎶栭煶 / 灏忕孩涔?/ B 绔欏骞冲彴鍒嗗彂",
+        label: "一键发布",
+        hint: "抖音 / 小红书 / B 站多平台分发",
         status: videoUrl ? "active" : "pending",
       },
     ],
     [parsing, videoMeta, originalText, rewritten, videoUrl, bgmUrl, coverUrl],
   );
 
-  // ==== API 璋冪敤 ====
+  // ==== API 调用 ====
   async function handleParse(url: string) {
     setGlobalError(null);
     setParsing(true);
     setAutoRewritePending(true);
-    setParseProgress({ label: "姝ｅ湪璇嗗埆鍒嗕韩閾炬帴", percent: 8 });
+    setParseProgress({ label: "正在识别分享链接", percent: 8 });
     let succeeded = false;
     const progressTimer = window.setInterval(() => {
       setParseProgress((current) => {
@@ -140,7 +142,7 @@ export default function Home() {
         if (current.percent >= 88) return current;
         const next = current.percent + (current.percent < 35 ? 8 : 4);
         return {
-          label: next < 35 ? "姝ｅ湪瑙ｆ瀽瑙嗛淇℃伅" : "姝ｅ湪涓嬭浇瑙嗛锛岃绋嶅??,
+          label: next < 35 ? "正在解析视频信息" : "正在下载视频，请稍候",
           percent: Math.min(next, 88),
         };
       });
@@ -161,7 +163,7 @@ export default function Home() {
       }> = await res.json();
       if (!data.ok) throw new Error(data.error);
       succeeded = true;
-      setParseProgress({ label: "姝ｅ湪鍔犺浇瑙嗛锛屽噯澶囪嚜鍔ㄨ浆鍐?, percent: 94 });
+      setParseProgress({ label: "正在加载视频，准备自动转写", percent: 94 });
       setVideoMeta({
         videoUrl: data.videoUrl,
         cover: data.coverUrl,
@@ -177,7 +179,7 @@ export default function Home() {
       setAvatarError(undefined);
       setAvatarWarning(undefined);
     } catch (e) {
-      setGlobalError(e instanceof Error ? e.message : "瑙ｆ瀽澶辫触");
+      setGlobalError(e instanceof Error ? e.message : "解析失败");
     } finally {
       window.clearInterval(progressTimer);
       setParsing(false);
@@ -213,12 +215,12 @@ export default function Home() {
       }> = await res.json();
       if (!data.ok) throw new Error(data.error);
       setRewritten(data.rewritten);
-      // 鍚屾鎶婃敼鍐欑粨鏋滃垎鍙戝埌涓嬫父鍚勯潰鏉?      if (data.coverText) setCoverText(data.coverText);
+      // 同步把改写结果分发到下游各面板      if (data.coverText) setCoverText(data.coverText);
       if (data.title) setPublishTitle(data.title);
       if (data.desc) setPublishDesc(data.desc);
       if (data.tags?.length) setPublishTags(data.tags);
     } catch (e) {
-      setGlobalError(e instanceof Error ? e.message : "鏀瑰啓澶辫触");
+      setGlobalError(e instanceof Error ? e.message : "改写失败");
     } finally {
       setRewriting(false);
     }
@@ -230,7 +232,7 @@ export default function Home() {
 
   async function handleTranscript(text: string) {
     setOriginalText(text);
-    if (autoRewritePending && text.startsWith("杞啓澶辫触")) {
+    if (autoRewritePending && text.startsWith("转写失败")) {
       setAutoRewritePending(false);
       return;
     }
@@ -241,7 +243,7 @@ export default function Home() {
   }
 
   function handleVideoReady() {
-    setParseProgress({ label: "瑙嗛鍔犺浇瀹屾垚锛屾鍦ㄨ嚜鍔ㄨ浆鍐?, percent: 100 });
+    setParseProgress({ label: "视频加载完成，正在自动转写", percent: 100 });
     window.setTimeout(() => setParseProgress(null), 1000);
   }
 
@@ -273,7 +275,7 @@ export default function Home() {
       setAvatarStatus("processing");
       pollAvatar(data.taskId);
     } catch (e) {
-      setAvatarError(e instanceof Error ? e.message : "鎻愪氦鍚堟垚澶辫触");
+      setAvatarError(e instanceof Error ? e.message : "提交合成失败");
       setAvatarStatus("failed");
     } finally {
       setAvatarLoading(false);
@@ -300,48 +302,49 @@ export default function Home() {
           return;
         }
         if (data.status === "failed") {
-          setAvatarError(data.error || "鍚堟垚澶辫触");
+          setAvatarError(data.error || "合成失败");
           return;
         }
         if (Date.now() - start > 130_000) {
-          setAvatarError("杞瓒呮椂");
+          setAvatarError("轮询超时");
           setAvatarStatus("failed");
           return;
         }
         setTimeout(tick, 3000);
       } catch (e) {
-        setAvatarError(e instanceof Error ? e.message : "杞澶辫触");
+        setAvatarError(e instanceof Error ? e.message : "轮询失败");
         setAvatarStatus("failed");
       }
     };
     tick();
   }
 
-  // ==== 瑙嗗浘 ====
+  // ==== 视图 ====
   return (
     <div className="flex flex-col min-h-full">
       <Header />
 
       <main className="flex-1">
-        {/* 椤堕儴 Hero 鍖猴紝涓嶅啀灞曠ず鎶?鏈鏋?*/}
+        {/* 顶部 Hero 区，不再展示技术框架 */}
         <section className="mx-auto max-w-[1600px] px-4 md:px-8 pt-8 md:pt-12 pb-4">
           <div className="flex flex-col items-center text-center gap-3 animate-fade-in">
             <h1 className="text-2xl md:text-4xl font-semibold tracking-tight leading-tight max-w-3xl">
-              绮樿创鎶栭煶閾炬帴锛?              <span className="gradient-text"> 涓?閿敓鎴愪綘鐨勫彛鎾垚鐗?/span>
+              粘贴抖音链接，              <span className="gradient-text"> 一键生成你的口播成片</span>
             </h1>
             <p className="text-sm md:text-base text-ink-300 max-w-2xl">
-              鎷嗙垎娆炬枃妗埪? 鏀瑰啓鍘熷垱鍙ｆ挱 路 涓婁紶鐪熶汉鐭棰?              <br className="hidden md:block" />
-              鑷姩鍏嬮殕澶栬矊 + 澹伴煶 + 瀛楀箷鐑у綍 路 澶氬钩鍙颁竴閿彂甯?            </p>
+              拆解爆款文案 · 改写原创口播 · 上传真人短视频
+              <br className="hidden md:block" />
+              自动加滤镜 + 配音 + 字幕烧录 · 多平台一键发布            </p>
           </div>
         </section>
 
-        {/* 涓夊垪妯帓宸ヤ綔鍖?*/}
+        {/* 三列横排工作区 */}
         <section className="mx-auto max-w-[1600px] px-4 md:px-8 pb-12">
           {globalError && (
             <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/5 p-3 text-sm text-rose-200/90">
               <AlertCircle className="size-4 mt-0.5 shrink-0" />
               <div className="flex-1">
-                <div className="font-medium">鍑洪敊/div>
+                <div className="font-medium">出错了</div>
                 <div className="text-xs text-rose-200/80 mt-0.5">
                   {globalError}
                 </div>
@@ -351,13 +354,13 @@ export default function Home() {
                 onClick={() => setGlobalError(null)}
                 className="text-xs text-rose-200/70 hover:text-rose-100"
               >
-                鍏抽棴
+                关闭
               </button>
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {/* 鍒? 1锛氳В鏋?+ 杞啓 + 鏀瑰啓 */}
+            {/* 列 1：解析 + 转写 + 改写 */}
             <div className="space-y-5">
               <section className="animate-rise">
                 <LinkInput
@@ -386,7 +389,7 @@ export default function Home() {
               </section>
             </div>
 
-            {/* 鍒? 2锛氭暟瀛椾汉 + BGM + 灏侀潰 */}
+            {/* 列 2：数字人 + BGM + 封面 */}
             <div className="space-y-5">
               <section className="animate-rise">
                 <AvatarPanel
@@ -410,7 +413,7 @@ export default function Home() {
               <section className="animate-rise">
                 <CoverPanel
                   videoUrl={videoUrl}
-                  defaultText={(videoMeta?.title ?? "").slice(0, 20) || "浠婃棩璇濋"}
+                  defaultText={(videoMeta?.title ?? "").slice(0, 20) || "今日话题"}
                   coverText={coverText}
                   coverUrl={coverUrl}
                   onChange={setCoverUrl}
@@ -418,7 +421,7 @@ export default function Home() {
               </section>
             </div>
 
-            {/* 鍒? 3锛氭垚鍝侀瑙? + 澶氬钩鍙板彂甯?*/}
+            {/* 列 3：成品预览 + 多平台发布 */}
             <div className="space-y-5">
               <section className="animate-rise">
                 <FinalPreview
@@ -442,7 +445,7 @@ export default function Home() {
                   coverUrl={coverUrl}
                   defaultTitle={publishTitle || videoMeta?.title || ""}
                   defaultDesc={publishDesc || rewritten.slice(0, 200)}
-                  defaultTags={publishTags.length ? publishTags : ["鍙ｆ挱", "浠垮啓"]}
+                  defaultTags={publishTags.length ? publishTags : ["口播", "仿写"]}
                 />
               </section>
             </div>
@@ -450,34 +453,34 @@ export default function Home() {
         </section>
       </main>
 
-      {/* 鎮诞宸ヤ綔tooltip */}
+      {/* 悬浮工作流 tooltip */}
       <div ref={workflowRef} className="fixed right-4 bottom-4 z-40">
-        {/* 瑙﹀彂鎸夐挳 */}
+        {/* 触发按钮 */}
         <button
           type="button"
           onClick={() => setWorkflowOpen((v) => !v)}
-          aria-label="鏌ョ湅宸ヤ綔娴?
+          aria-label="查看工作流"
           className={cn(
             "group relative inline-flex items-center gap-2 rounded-full pl-3 pr-4 py-2.5 text-xs font-semibold transition",
             "bg-zinc-800 border border-white/25 text-zinc-50 shadow-md shadow-black/30 hover:border-white/40 hover:bg-zinc-700"
           )}
         >
           <Workflow className="size-3.5 text-zinc-300" />
-          <span>宸ヤ綔/span>
+          <span>工作流</span>
           <span className="ml-1 inline-flex size-5 items-center justify-center rounded-full bg-white/15 text-zinc-50 text-[10px] font-bold tabular-nums">
             {steps.filter((s) => s.status === "done").length}
             <span className="text-zinc-300">/{steps.length}</span>
           </span>
         </button>
 
-        {/* Tooltip 涓讳綋 */}
+        {/* Tooltip 主体 */}
         {workflowOpen && (
           <div
             className="absolute bottom-12 right-0 w-80 bg-zinc-900 border border-white/15 rounded-2xl p-4 shadow-2xl shadow-black/50 animate-rise"
           >
             <div className="flex items-center justify-between mb-2">
               <div className="text-xs uppercase tracking-wider font-semibold text-zinc-100">
-                褰撳墠杩涘害
+                当前进度
               </div>
               <button
                 type="button"
@@ -491,17 +494,18 @@ export default function Home() {
             <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.04] p-2.5 text-[10.5px] leading-relaxed text-zinc-300">
               <div className="flex items-center gap-1.5 mb-1 text-zinc-100">
                 <Sparkles className="size-3 text-iris-300" />
-                <span>浣跨敤鎻愮ず</span>
+                <span>使用提示</span>
               </div>
               <ul className="space-y-0.5">
-                <li>路 棣栨鑷姩杞啓闇?瑕佷笅杞芥湰鍦板鐞嗚祫婧?/li>
-                <li>路 鏀瑰啓鑳藉姏闇?鍏堥厤缃彲鐢ㄥ瘑閽?/li>
-                <li>路 鎴愮墖鑳藉姏闇?杩炴帴鏈湴鐢熸垚鏈嶅姟</li>
-                <li>路 鐪熷疄鍙戝竷闇?鍕鹃?夈?岀湡瀹炲彂甯冦?嶅紑鍏?/li>
+                <li>· 首次自动转写需要下载本地处理资源</li>
+                <li>· 改写能力需先配置可用密钥</li>
+                <li>· 成片能力需连接本地生成服务</li>
+                <li>· 真实发布需勾选「真实发布」开关</li>
               </ul>
             </div>
             <div className="mt-2 text-[10px] text-ink-400 px-1">
-              鎮诞 / 鐐瑰嚮浠ヤ繚鎸佹樉绀?            </div>
+              悬浮 / 点击以保持显示
+            </div>
           </div>
         )}
       </div>
