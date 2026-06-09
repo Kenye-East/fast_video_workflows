@@ -1,0 +1,50 @@
+
+> video_agent@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.7 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.102.79.124:3000
+- Environments: .env.local
+✓ Ready in 289ms
+
+ GET / 200 in 262ms (next.js: 113ms, application-code: 149ms)
+ GET / 200 in 30ms (next.js: 4ms, application-code: 26ms)
+ GET /api/cover 200 in 99ms (next.js: 95ms, application-code: 4ms)
+ GET /api/bgm 200 in 108ms (next.js: 50ms, application-code: 58ms)
+ GET /api/cover 200 in 6ms (next.js: 4ms, application-code: 1998µs)
+ GET /api/bgm 200 in 8ms (next.js: 3ms, application-code: 6ms)
+ GET / 200 in 24ms (next.js: 1584µs, application-code: 23ms)
+ GET / 200 in 55ms (next.js: 3ms, application-code: 52ms)
+ POST /api/parse-douyin 422 in 32.1s (next.js: 20ms, application-code: 32.1s)
+ POST /api/transcribe 400 in 347ms (next.js: 195ms, application-code: 152ms)
+ GET / 200 in 191ms (next.js: 55ms, application-code: 136ms)
+ GET / 200 in 35ms (next.js: 17ms, application-code: 18ms)
+ POST /api/parse-douyin 200 in 35.0s (next.js: 35ms, application-code: 35.0s)
+ GET / 200 in 77ms (next.js: 2ms, application-code: 74ms)
+ POST /api/parse-douyin 200 in 32.1s (next.js: 1495µs, application-code: 32.1s)
+ POST /api/transcribe 500 in 68ms (next.js: 36ms, application-code: 33ms)
+ GET / 200 in 69ms (next.js: 3ms, application-code: 66ms)
+ GET /api/cover 200 in 51ms (next.js: 48ms, application-code: 2ms)
+ GET /api/bgm 200 in 52ms (next.js: 23ms, application-code: 30ms)
+ GET / 200 in 47ms (next.js: 3ms, application-code: 44ms)
+ GET /api/cover 200 in 12ms (next.js: 8ms, application-code: 4ms)
+ GET /api/bgm 200 in 16ms (next.js: 5ms, application-code: 11ms)
+✓ Compiled in 1504ms
+ GET / 200 in 490ms (next.js: 129ms, application-code: 361ms)
+ GET / 200 in 295ms (next.js: 3ms, application-code: 292ms)
+ GET / 200 in 94ms (next.js: 21ms, application-code: 73ms)
+ GET / 200 in 96ms (next.js: 3ms, application-code: 93ms)
+ GET / 200 in 53ms (next.js: 5ms, application-code: 48ms)
+ GET / 200 in 54ms (next.js: 26ms, application-code: 28ms)
+✓ Compiled in 31ms
+ GET / 200 in 590ms (next.js: 226ms, application-code: 364ms)
+ GET / 200 in 142ms (next.js: 13ms, application-code: 130ms)
+ POST /api/parse-douyin 200 in 30.8s (next.js: 61ms, application-code: 30.7s)
+ GET /api/stream/imports/d9cWoSckOujC65iF7qbPXw 200 in 711ms (next.js: 685ms, application-code: 26ms)
+✓ Compiled in 1229ms
+ GET / 200 in 451ms (next.js: 254ms, application-code: 197ms)
+ GET / 200 in 444ms (next.js: 275ms, application-code: 169ms)
+ GET / 200 in 149ms (next.js: 2ms, application-code: 147ms)
+ GET / 200 in 150ms (next.js: 28ms, application-code: 122ms)
+ GET /api/stream/imports/d9cWoSckOujC65iF7qbPXw 200 in 61ms (next.js: 20ms, application-code: 41ms)

@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
+@theme {
+  /* ===== 品牌色板 ===== */
+  --color-ink-50: #f5f5f7;
+  --color-ink-100: #e5e5ea;
+  --color-ink-200: #c7c7cc;
+  --color-ink-300: #8e8e93;
+  --color-ink-400: #636366;
+  --color-ink-500: #48484a;
+  --color-ink-600: #3a3a3c;
+  --color-ink-700: #2c2c2e;
+  --color-ink-800: #1c1c1e;
+  --color-ink-900: #0f0f12;
+  --color-ink-950: #0b0b0f;
+
+  --color-iris-50: #f3f0ff;
+  --color-iris-100: #e9defe;
+  --color-iris-200: #d4befd;
+  --color-iris-300: #b794fb;
+  --color-iris-400: #9b6bff;
+  --color-iris-500: #8b5cf6;
+  --color-iris-600: #7c3aed;
+  --color-iris-700: #6d28d9;
+  --color-iris-800: #5b21b6;
+  --color-iris-900: #4c1d95;
+
+  --color-cyan-400: #22d3ee;
+  --color-amber-400: #f59e0b;
+  --color-rose-400: #fb7185;
+
+  /* ===== 字体 ===== */
+  --font-display: "Bricolage Grotesque", "Space Grotesk", var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: var(--font-geist-mono), "JetBrains Mono", ui-monospace, monospace;
+
+  /* ===== 自定义动画 ===== */
+  --animate-aurora: aurora 12s ease-in-out infinite;
+  --animate-pulse-slow: pulse-slow 3s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-rise: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+}
+
+@keyframes aurora {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes pulse-slow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== 全局基础 ===== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --bg-grid: rgba(139, 92, 246, 0.06);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: #0b0b0f;
+  color: #f5f5f7;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-image:
+    radial-gradient(60% 50% at 20% 0%, rgba(139, 92, 246, 0.18) 0%, transparent 60%),
+    radial-gradient(50% 40% at 100% 10%, rgba(34, 211, 238, 0.12) 0%, transparent 60%),
+    radial-gradient(40% 30% at 50% 100%, rgba(245, 158, 11, 0.08) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 30%, #000 30%, transparent 80%);
+}
+
+* {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ===== 工具类 ===== */
+@utility glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+}
+
+@utility glass-strong {
+  background: rgb(24 24 27); /* zinc-900 */
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+@utility gradient-iris {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 50%, #4c1d95 100%);
+}
+
+@utility gradient-cyan {
+  background: linear-gradient(135deg, #22d3ee 0%, #0891b2 100%);
+}
+
+@utility gradient-text {
+  background: linear-gradient(135deg, #c4b5fd 0%, #f0abfc 50%, #67e8f9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility ring-glow {
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.4),
+    0 0 24px -4px rgba(139, 92, 246, 0.45);
+}
+
+@utility animate-aurora {
+  animation: var(--animate-aurora);
+}
+
+@utility animate-shimmer {
+  background: linear-gradient(110deg, rgba(255,255,255,0.04) 8%, rgba(255,255,255,0.12) 18%, rgba(255,255,255,0.04) 33%);
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@utility animate-rise {
+  animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility animate-fade-in {
+  animation: fade-in 0.5s ease-out both;
+}
+
+@utility text-shadow-glow {
+  text-shadow: 0 0 20px rgba(139, 92, 246, 0.45);
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.5);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ===== 选区 ===== */
+::selection {
+  background: rgba(139, 92, 246, 0.35);
+  color: #fff;
 }
