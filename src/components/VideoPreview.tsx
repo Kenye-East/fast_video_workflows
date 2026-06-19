@@ -9,6 +9,7 @@ import {
   Loader2,
   Mic,
   Download,
+  X,
 } from "lucide-react";
 import { cn, formatDuration } from "@/lib/utils";
 
@@ -105,6 +106,16 @@ export function VideoPreview({
       setTranscript(text);
       onTranscript?.(text);
     } catch (e) {
+      // whisper.ts 在取消时抛带 name="TranscribeCancelledError" 的 Error
+      if (
+        e instanceof Error &&
+        (e.name === "TranscribeCancelledError" ||
+          e.message === "转写已取消")
+      ) {
+        // 用户主动取消：保留已转写部分（若有），不当作错误
+        setDownloadInfo(null);
+        return;
+      }
       const message = `转写失败：${e instanceof Error ? e.message : "未知错误"}`;
       setTranscript(message);
       onTranscript?.(message);
@@ -112,6 +123,14 @@ export function VideoPreview({
       setTranscribing(false);
       setDownloadInfo(null);
     }
+  }
+
+  async function handleCancel() {
+    if (!transcribing) return;
+    const { cancelTranscribe } = await import("@/lib/whisper");
+    cancelTranscribe();
+    // 视觉上立即给个反馈：状态文本切换
+    setDownloadInfo((d) => (d ? { ...d, status: "cancelling" } : d));
   }
 
   if (!meta) {
@@ -234,19 +253,19 @@ export function VideoPreview({
           </a>
           <button
             type="button"
-            onClick={handleTranscribe}
-            disabled={transcribing || loading}
+            onClick={transcribing ? handleCancel : handleTranscribe}
+            disabled={!transcribing && loading}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition",
               transcribing
-                ? "bg-white/5 text-ink-300"
+                ? "bg-rose-500/15 text-rose-200 ring-1 ring-rose-400/30 hover:bg-rose-500/25"
                 : "gradient-iris text-white hover:brightness-110 ring-glow"
             )}
           >
             {transcribing ? (
               <>
-                <Loader2 className="size-3.5 animate-spin" />
-                转写中
+                <X className="size-3.5" />
+                取消转写
               </>
             ) : (
               <>
@@ -264,13 +283,20 @@ export function VideoPreview({
           <div className="rounded-lg border border-white/8 bg-white/[0.02] p-3 text-xs space-y-2">
             <div className="flex items-center justify-between text-ink-200">
               <span>
-                {downloadInfo?.status === "ready"
-                  ? "准备完成，正在提取口播内容…"
-                  : downloadInfo?.status === "initiate"
-                    ? "正在准备本地转写能力…"
-                    : downloadInfo?.status === "download" || downloadInfo?.status === "progress"
-                      ? "正在下载本地转写资源…"
-                      : "处理中…"}
+                {downloadInfo?.status === "cancelling"
+                  ? "正在取消…"
+                  : downloadInfo?.status === "ready"
+                    ? "准备完成，正在提取口播内容…"
+                    : downloadInfo?.status === "initiate"
+                      ? "正在准备本地转写能力…"
+                      : downloadInfo?.status === "download" ||
+                          downloadInfo?.status === "progress"
+                        ? "正在下载本地转写资源…"
+                        : downloadInfo?.status === "decode"
+                          ? "正在解码视频音频…"
+                          : downloadInfo?.status === "transcribe"
+                            ? `正在提取口播内容…`
+                            : "处理中…"}
               </span>
               <span className="tabular-nums text-ink-300">
                 {typeof downloadInfo?.progress === "number"

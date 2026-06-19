@@ -93,9 +93,31 @@ def get_video_info_with_playwright(douyin_url, page):
     return None
 
 
+MAX_VIDEOS = 10
+
+
+def trim_save_dir():
+    """保持 douyin_videos 最多 MAX_VIDEOS 个 mp4，超出时删除最旧的"""
+    try:
+        files = [
+            os.path.join(SAVE_DIR, f)
+            for f in os.listdir(SAVE_DIR)
+            if f.lower().endswith(".mp4")
+        ]
+        if len(files) <= MAX_VIDEOS:
+            return
+        files.sort(key=lambda p: os.path.getmtime(p))
+        for old in files[: len(files) - MAX_VIDEOS]:
+            os.remove(old)
+            print(f"已删除旧视频: {old}", file=sys.stderr)
+    except Exception as e:
+        print(f"清理旧视频失败: {e}", file=sys.stderr)
+
+
 def download_video(video_url, video_title):
     """下载视频到本地并返回绝对路径"""
     ensure_save_dir()
+    trim_save_dir()
     base_path = os.path.join(SAVE_DIR, f"{video_title}.mp4")
     file_path = base_path
     count = 1

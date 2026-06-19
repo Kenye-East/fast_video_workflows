@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "视频仿写工作台",
+  title: "AI 视频工作台",
   description:
-    "粘贴抖音链接，一键完成视频解析、口播文案拆解、仿写改写、声音克隆配音和数字人成片。",
+    "粘贴抖音链接，一键完成视频解析、口播文案拆解、仿写改写、声音克隆配音和数字人生成。",
 };
 
 export default function RootLayout({

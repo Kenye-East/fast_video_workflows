@@ -81,6 +81,26 @@ export async function writeSrt(
   await fs.writeFile(outPath, body, "utf8");
 }
 
+function sanitizeSubtitleSegments(
+  segments: SubtitleSegment[],
+  durationSec?: number
+): SubtitleSegment[] {
+  const limit = durationSec && durationSec > 0 ? durationSec : undefined;
+  return segments
+    .map((segment) => {
+      const start = Math.max(0, Number(segment.start) || 0);
+      let end = Math.max(start + 0.2, Number(segment.end) || start + 2);
+      if (limit) end = Math.min(end, limit);
+      return {
+        text: segment.text.replace(/\s+/g, " ").trim(),
+        start,
+        end,
+      };
+    })
+    .filter((segment) => segment.text && segment.end > segment.start)
+    .sort((a, b) => a.start - b.start);
+}
+
 function whichFfmpeg(): Promise<string> {
   return new Promise((resolve) => {
     const cmd = process.platform === "win32" ? "where" : "which";
@@ -147,6 +167,27 @@ export async function burnTextToVideo(
   const segs = buildSubtitleSegments(text, dur);
   if (!segs.length) {
     // 无字幕内容则直接拷贝
+    await fs.copyFile(videoPath, outputPath);
+    return;
+  }
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "srt-"));
+  const srtPath = path.join(tmpDir, "subs.srt");
+  try {
+    await writeSrt(segs, srtPath);
+    await burnSubtitles({ videoPath, srtPath, outputPath });
+  } finally {
+    fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+export async function burnSegmentsToVideo(
+  videoPath: string,
+  segments: SubtitleSegment[],
+  outputPath: string,
+  durationSec?: number
+): Promise<void> {
+  const segs = sanitizeSubtitleSegments(segments, durationSec);
+  if (!segs.length) {
     await fs.copyFile(videoPath, outputPath);
     return;
   }

@@ -2,11 +2,10 @@
  * 内存 BlobStore —— 服务端临时文件存储
  *
  * 目的：解析 / 数字人合成 / 封面生成 等产物不落盘，
- *       只在内存里活到 TTL 到期。
+ *       常驻内存直到进程重启或被 LRU 淘汰。
  *       服务端进程重启即丢；客户端刷新也会因 id 失效而拿不到。
  *
  * 容量保护：
- *  - 每条记录有 TTL（默认 30 分钟）
  *  - 总体字节上限（默认 500 MB），超出按 LRU 淘汰
  *  - 单条上限（默认 50 MB），超出拒绝写入
  */
@@ -19,22 +18,28 @@ export type BlobEntry = {
   size: number;
   /** 毫秒时间戳 */
   createdAt: number;
-  /** 毫秒时间戳 */
-  expiresAt: number;
   /** LRU 计数器 */
   lastAccessAt: number;
   /** 关联元数据（可选） */
   meta?: Record<string, unknown>;
 };
 
-const DEFAULT_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_MAX_TOTAL_BYTES = 500 * 1024 * 1024;
 const DEFAULT_MAX_ITEM_BYTES = 50 * 1024 * 1024;
+
+/**
+ * 特殊文件夹的单条上限（覆盖 DEFAULT_MAX_ITEM_BYTES）
+ * - avatars：数字人成片带字幕+BGM 重编码后通常 30-200MB，需要更高上限
+ * - imports：用户原始视频（抖音/视频号等），可能 100-300MB
+ */
+const FOLDER_MAX_ITEM_BYTES: Record<string, number> = {
+  avatars: 500 * 1024 * 1024,
+  imports: 500 * 1024 * 1024,
+};
 
 declare global {
   // 防止 Next.js dev 模式热更新时多份实例
   var __videoAgentBlobStore: Map<string, BlobEntry> | undefined;
-  var __videoAgentBlobSweeper: NodeJS.Timeout | undefined;
 }
 
 function store(): Map<string, BlobEntry> {
@@ -42,24 +47,6 @@ function store(): Map<string, BlobEntry> {
     globalThis.__videoAgentBlobStore = new Map();
   }
   return globalThis.__videoAgentBlobStore;
-}
-
-function ensureSweeper() {
-  if (globalThis.__videoAgentBlobSweeper) return;
-  // 每 5 分钟扫一次过期
-  const t = setInterval(
-    () => {
-      const m = store();
-      const now = Date.now();
-      for (const [id, e] of m) {
-        if (e.expiresAt <= now) m.delete(id);
-      }
-    },
-    5 * 60 * 1000
-  );
-  // unref：别阻塞进程退出
-  t.unref?.();
-  globalThis.__videoAgentBlobSweeper = t;
 }
 
 function genId(): string {
@@ -100,15 +87,14 @@ export type PutOptions = {
   mime: string;
   bytes: Uint8Array;
   meta?: Record<string, unknown>;
-  ttlMs?: number;
 };
 
 export function putBlob(opts: PutOptions): BlobEntry {
-  ensureSweeper();
   const m = store();
-  if (opts.bytes.byteLength > DEFAULT_MAX_ITEM_BYTES) {
+  const itemCap = FOLDER_MAX_ITEM_BYTES[opts.folder] ?? DEFAULT_MAX_ITEM_BYTES;
+  if (opts.bytes.byteLength > itemCap) {
     throw new Error(
-      `单条数据超过 ${DEFAULT_MAX_ITEM_BYTES} 字节上限，拒绝写入`
+      `单条数据超过 ${itemCap} 字节上限（${opts.folder} 文件夹），拒绝写入`
     );
   }
   evictLru(m, opts.bytes.byteLength);
@@ -123,7 +109,6 @@ export function putBlob(opts: PutOptions): BlobEntry {
     bytes: toArrayBuffer(opts.bytes),
     size: opts.bytes.byteLength,
     createdAt: now,
-    expiresAt: now + (opts.ttlMs ?? DEFAULT_TTL_MS),
     lastAccessAt: now,
     meta: opts.meta,
   };
@@ -132,17 +117,11 @@ export function putBlob(opts: PutOptions): BlobEntry {
 }
 
 export function getBlob(folder: string, id: string): BlobEntry | null {
-  ensureSweeper();
   const m = store();
   const e = m.get(id);
   if (!e) return null;
   if (e.folder !== folder) return null;
-  const now = Date.now();
-  if (e.expiresAt <= now) {
-    m.delete(id);
-    return null;
-  }
-  e.lastAccessAt = now;
+  e.lastAccessAt = Date.now();
   return e;
 }
 

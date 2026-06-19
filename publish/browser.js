@@ -261,7 +261,8 @@ async function addTagsByInput(page, selectors, tags, options = {}) {
 
 async function addXhsTopics(page, tags) {
   if (!tags || tags.length === 0) return true;
-  const text = tags.map(tag => `#${String(tag).replace(/^#/, '').trim()}`).join(' ');
+  // 每个 #tag 后必须带空格，小红书才会识别为话题
+  const text = tags.map(tag => `#${String(tag).replace(/^#/, '').trim()} `).join('');
   const locator = await firstVisible(page, [
     'textarea[placeholder*="正文"]',
     '[contenteditable="true"]',

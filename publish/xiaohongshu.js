@@ -37,6 +37,7 @@ async function typeXiaohongshuTopics(page, tags) {
   for (const rawTag of tags) {
     const tag = String(rawTag).replace(/^#/, '').trim();
     if (!tag) continue;
+    // 每个 #tag 后必须带空格，小红书才会识别为话题
     await page.keyboard.type(`#${tag} `, { delay: 25 });
     await page.waitForTimeout(300);
   }

@@ -1,0 +1,100 @@
+{
+  "createdAt": "2026-06-18T17:02:34.131Z",
+  "mode": "dry-run",
+  "video": "d:\\projects\\video_agent\\public\\6eb9bb70-eb31-4e3f-abe4-3d676c5319f1.mp4",
+  "cover": "",
+  "platforms": [
+    "douyin",
+    "xiaohongshu",
+    "bilibili"
+  ],
+  "results": [
+    {
+      "platform": "douyin",
+      "success": true,
+      "checks": {
+        "videoUploaded": true,
+        "uploadReady": true,
+        "cover": {
+          "ok": false,
+          "reason": "not-provided"
+        },
+        "title": true,
+        "description": true,
+        "tagsLimit": {
+          "requested": 2,
+          "applied": 2,
+          "max": 5
+        },
+        "submitted": false
+      },
+      "inspection": {
+        "url": "https://creator.douyin.com/creator-micro/content/post/video?enter_from=publish_page",
+        "titleFound": true,
+        "descriptionFound": true,
+        "tagsFound": [
+          "口播",
+          "原创"
+        ],
+        "publishButtonVisible": true
+      },
+      "screenshot": "d:\\projects\\video_agent\\publish\\reports\\2026-06-18T17-00-39-077Z\\douyin.png"
+    },
+    {
+      "platform": "xiaohongshu",
+      "success": true,
+      "checks": {
+        "uploadPage": true,
+        "videoUploaded": true,
+        "uploadReady": true,
+        "title": true,
+        "description": true,
+        "topicTrailingSpace": true,
+        "cover": {
+          "ok": false,
+          "reason": "not-provided"
+        },
+        "submitted": false
+      },
+      "inspection": {
+        "url": "https://creator.xiaohongshu.com/publish/publish?from=homepage&target=video&openFilePicker=true",
+        "titleFound": true,
+        "descriptionFound": true,
+        "tagsFound": [
+          "口播",
+          "原创"
+        ],
+        "publishButtonVisible": false
+      },
+      "screenshot": "d:\\projects\\video_agent\\publish\\reports\\2026-06-18T17-00-39-077Z\\xiaohongshu.png"
+    },
+    {
+      "platform": "bilibili",
+      "success": true,
+      "checks": {
+        "videoUploaded": true,
+        "uploadReady": true,
+        "cover": {
+          "ok": false,
+          "reason": "not-provided"
+        },
+        "title": true,
+        "creationStatement": true,
+        "description": true,
+        "tags": true,
+        "submitted": false
+      },
+      "inspection": {
+        "url": "https://member.bilibili.com/platform/upload/video/frame",
+        "titleFound": true,
+        "descriptionFound": true,
+        "tagsFound": [
+          "口播",
+          "原创"
+        ],
+        "publishButtonVisible": false
+      },
+      "screenshot": "d:\\projects\\video_agent\\publish\\reports\\2026-06-18T17-00-39-077Z\\bilibili.png"
+    }
+  ]
+}

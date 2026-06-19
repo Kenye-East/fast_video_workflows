@@ -7,13 +7,19 @@ import {
   Check,
   X as XIcon,
   AlertCircle,
+  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Props = {
   videoUrl?: string;
   coverUrl?: string | null;
-  bgmUrl?: string | null;
+  /** 原创文案（原视频口播），用于 AI 重新生成发布正文 */
+  originalText?: string;
+  /** 改写后文案，作为生成参考 */
+  rewritten?: string;
+  /** 封面艺术字，作为生成参考 */
+  coverText?: string;
   defaultTitle?: string;
   defaultDesc?: string;
   defaultTags?: string[];
@@ -30,6 +36,9 @@ type Platform = (typeof PLATFORMS)[number]["id"];
 export function PublishPanel({
   videoUrl,
   coverUrl,
+  originalText,
+  rewritten,
+  coverText,
   defaultTitle = "",
   defaultDesc = "",
   defaultTags = [],
@@ -56,6 +65,7 @@ export function PublishPanel({
   );
   const [loading, setLoading] = useState(false);
   const [submitMode, setSubmitMode] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
   const [result, setResult] = useState<{
     ok: boolean;
     mode: "submit" | "dry-run";
@@ -67,6 +77,56 @@ export function PublishPanel({
     setPicked((arr) =>
       arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id]
     );
+  }
+
+  async function handleRegenerate() {
+    if (!rewritten?.trim() && !originalText?.trim()) {
+      setError("需要先有原创文案（解析原视频后即可）或改写文案");
+      return;
+    }
+    setError(null);
+    setAiLoading(true);
+    try {
+      // AI 改写的源：优先用用户在改写面板编辑后的"二次改写版本"（rewritten），
+      // 没有时回退到解析口播原文（originalText），都为空时让后端走兜底。
+      const sourceText =
+        rewritten?.trim() || originalText?.trim() || undefined;
+      const r = await fetch("/api/publish-content", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          originalText: sourceText,
+          rewritten: rewritten || undefined,
+          coverText: coverText || undefined,
+          currentTitle: title,
+          currentDesc: desc,
+          currentTags: tagsRaw
+            .split(/[,，]/)
+            .map((s) => s.trim().replace(/^#/, ""))
+            .filter(Boolean),
+          platforms: picked,
+        }),
+      });
+      const data = (await r.json()) as {
+        ok: boolean;
+        title?: string;
+        desc?: string;
+        tags?: string[];
+        error?: string;
+      };
+      if (!data.ok) throw new Error(data.error || "生成失败");
+      if (data.title) setTitle(data.title);
+      if (data.desc) setDesc(data.desc);
+      if (data.tags?.length) setTagsRaw(data.tags.join(", "));
+      // 标记为「AI 已编辑」：之后改写回流时不再覆盖
+      titleTouched.current = true;
+      descTouched.current = true;
+      tagsTouched.current = true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "AI 生成失败");
+    } finally {
+      setAiLoading(false);
+    }
   }
 
   async function handlePublish() {
@@ -121,7 +181,28 @@ export function PublishPanel({
 
   return (
     <div className="glass rounded-2xl p-4 md:p-5 space-y-4 animate-rise">
-      <h3 className="text-base font-semibold text-zinc-50">多平台一键发布</h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-base font-semibold text-zinc-50">多平台一键发布</h3>
+        <button
+          type="button"
+          onClick={handleRegenerate}
+          disabled={aiLoading}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition",
+            aiLoading
+              ? "border-white/10 bg-white/[0.02] text-ink-400 cursor-not-allowed"
+              : "border-iris-400/40 bg-iris-500/10 text-iris-100 hover:bg-iris-500/20"
+          )}
+          title="根据改写结果 / 封面艺术字 / 当前标题正文，AI 重新生成多平台发布文案"
+        >
+          {aiLoading ? (
+            <Loader2 className="size-3 animate-spin" />
+          ) : (
+            <Sparkles className="size-3" />
+          )}
+          {aiLoading ? "AI 生成中…" : "AI 重新生成"}
+        </button>
+      </div>
 
       {/* 平台选择 */}
       <div className="flex flex-wrap gap-2">

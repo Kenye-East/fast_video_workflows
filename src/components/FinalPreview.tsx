@@ -1,7 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Play, Pause, Volume2, VolumeX, Download, Film } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Download,
+  Film,
+  Maximize2,
+  Minimize2,
+  FlaskConical,
+} from "lucide-react";
 import { formatDuration } from "@/lib/utils";
 
 export type VideoMeta = {
@@ -15,6 +25,10 @@ export type VideoMeta = {
 type Props = {
   meta?: VideoMeta;
   loading?: boolean;
+  /** 测试环境快捷键：用预设视频直接当作成片 */
+  onUseTestVideo?: () => void;
+  /** 预设测试视频的展示标签（仅在显示测试按钮时使用） */
+  testVideoLabel?: string;
 };
 
 /**
@@ -23,12 +37,24 @@ type Props = {
  * - 空态文案也对位：成片未生成时显示「合成后将在这里预览」
  * - 播放控制 + 进度 + 下载，与当前玻璃风格一致
  */
-export function FinalPreview({ meta, loading }: Props) {
+export function FinalPreview({ meta, loading, onUseTestVideo, testVideoLabel }: Props) {
+  const playerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(meta?.duration ?? 0);
+
+  useEffect(() => {
+    function handleFullscreenChange() {
+      setFullscreen(document.fullscreenElement === playerRef.current);
+    }
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    };
+  }, []);
 
   function togglePlay() {
     const v = videoRef.current;
@@ -49,6 +75,16 @@ export function FinalPreview({ meta, loading }: Props) {
     setMuted(v.muted);
   }
 
+  async function toggleFullscreen() {
+    const player = playerRef.current;
+    if (!player) return;
+    if (document.fullscreenElement === player) {
+      await document.exitFullscreen();
+      return;
+    }
+    await player.requestFullscreen();
+  }
+
   if (!meta) {
     return (
       <div className="glass rounded-2xl p-4 md:p-5 space-y-3 animate-rise">
@@ -67,6 +103,17 @@ export function FinalPreview({ meta, loading }: Props) {
           <p className="text-xs text-ink-400">
             在中间列填好转写 / 改写 / 数字人 → 这里会即时显示
           </p>
+          {onUseTestVideo ? (
+            <button
+              type="button"
+              onClick={onUseTestVideo}
+              className="mt-1 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-1.5 text-xs text-amber-200 hover:border-amber-400/60 hover:bg-amber-400/10"
+              title={testVideoLabel ?? "测试环境快捷键"}
+            >
+              <FlaskConical className="size-3.5" />
+              使用测试成片
+            </button>
+          ) : null}
         </div>
       </div>
     );
@@ -93,8 +140,14 @@ export function FinalPreview({ meta, loading }: Props) {
         </a>
       </div>
 
-      <div className="rounded-xl overflow-hidden border border-white/8">
-        <div className="relative aspect-video bg-black">
+      <div
+        ref={playerRef}
+        className="rounded-xl overflow-hidden border border-white/8 bg-zinc-950 fullscreen:flex fullscreen:flex-col fullscreen:justify-center"
+      >
+        <div
+          className="relative aspect-video bg-black fullscreen:flex-1 fullscreen:aspect-auto"
+          onDoubleClick={() => void toggleFullscreen()}
+        >
           <video
             ref={videoRef}
             src={meta.videoUrl}
@@ -162,6 +215,19 @@ export function FinalPreview({ meta, loading }: Props) {
           <span className="text-xs text-ink-300 tabular-nums">
             {formatDuration(progress * duration)} / {formatDuration(duration)}
           </span>
+          <button
+            type="button"
+            onClick={() => void toggleFullscreen()}
+            className="ml-auto size-9 grid place-items-center rounded-lg hover:bg-white/5 text-ink-100"
+            aria-label={fullscreen ? "退出全屏" : "全屏播放"}
+            title={fullscreen ? "退出全屏" : "全屏播放"}
+          >
+            {fullscreen ? (
+              <Minimize2 className="size-4" />
+            ) : (
+              <Maximize2 className="size-4" />
+            )}
+          </button>
         </div>
       </div>
     </div>

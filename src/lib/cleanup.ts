@@ -1,7 +1,7 @@
 /**
  * 服务端文件清理
  * - 维护 Python 端 douyin_videos/（解析时下载的原始文件）
- * - 业务产物（视频 / 封面 / 数字人成片）已切换为内存 BlobStore，
+ * - 业务产物（视频 / 封面 / 数字人生成）已切换为内存 BlobStore，
  *   不再写入 public/，因此这里不再扫 public/imports/avatars/covers/
  * - 按 mtime 倒序保留最近 N 个，其余删除
  * - 跳过根目录外的"路径越界"（参见 serverFiles）

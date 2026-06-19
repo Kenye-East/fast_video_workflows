@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "cosyvoice": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/start-cosyvoice.ps1"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

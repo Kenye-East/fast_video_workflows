@@ -41,7 +41,8 @@ async function publishToDouyin(context, options) {
       '[contenteditable="true"]'
     ], options.title, 15000);
 
-    const descText = [options.description, ...tags.map(tag => `#${String(tag).replace(/^#/, '')}`)]
+    // 每个 #tag 后必须带空格，平台才会识别为话题；用换行隔开
+    const descText = [options.description, ...tags.map(tag => `#${String(tag).replace(/^#/, '').trim()} `)]
       .filter(Boolean)
       .join('\n');
 

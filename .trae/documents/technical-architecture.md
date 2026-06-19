@@ -68,7 +68,7 @@ flowchart TB
   - `SENSENOVA_API_KEY`（必需，AI 改写）
   - `DOUYIN_PYTHON`（可选，指定 Python 解释器路径，默认 `python` / `python3`）
   - `DUIX_AVATAR_URL`（可选，Duix 服务地址，默认 `http://localhost:9000`）
-  - `HF_TOKEN`（可选，TTS 公共通道兜底；数字人成片已不再走 TTS）
+  - `HF_TOKEN`（可选，TTS 公共通道兜底；数字人生成已不再走 TTS）
 
 ## 3. 路由定义
 

@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Wand2,
   X,
+  FlaskConical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { extractDouyinUrl } from "@/lib/shareUrl";
@@ -20,6 +21,7 @@ type Props = {
     label: string;
     percent: number;
   } | null;
+  onLoadTestVideo?: () => Promise<void> | void;
 };
 
 export function LinkInput({
@@ -27,6 +29,7 @@ export function LinkInput({
   loading,
   initialUrl = "",
   progress,
+  onLoadTestVideo,
 }: Props) {
   const [raw, setRaw] = useState(initialUrl);
   const [touched, setTouched] = useState(false);
@@ -55,7 +58,7 @@ export function LinkInput({
     <form onSubmit={handleSubmit} className="w-full space-y-2">
       <div
         className={cn(
-          "glass rounded-2xl p-2 flex items-start gap-2 transition-all",
+          "glass rounded-2xl p-2 flex items-start gap-2 flex-wrap transition-all",
           showError
             ? "ring-1 ring-rose-400/40 shadow-[0_0_0_4px_rgba(251,113,133,0.08)]"
             : "focus-within:ring-1 focus-within:ring-iris-400/40 focus-within:shadow-[0_0_0_4px_rgba(139,92,246,0.10)]"
@@ -70,11 +73,11 @@ export function LinkInput({
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           onBlur={() => setTouched(true)}
-          placeholder="粘贴抖音分享链接…"
+          placeholder="粘贴视频分享链接…"
           disabled={loading}
-          className="flex-1 h-10 bg-transparent outline-none text-sm md:text-[13px] leading-none placeholder:text-ink-400"
+          className="flex-1 min-w-[160px] h-10 bg-transparent outline-none text-sm md:text-[13px] leading-none placeholder:text-ink-400"
         />
-        <div className="flex flex-col gap-1.5 shrink-0 py-1.5 pr-1.5">
+        <div className="flex flex-row items-center gap-1.5 shrink-0 py-1.5 pr-1.5 ml-auto">
           {raw.length > 0 && !loading && (
             <button
               type="button"
@@ -104,7 +107,7 @@ export function LinkInput({
             ) : (
               <>
                 <Sparkles className="size-4" />
-                开始仿写
+                开始解析
                 <ArrowRight className="size-3.5" />
               </>
             )}
@@ -160,6 +163,18 @@ export function LinkInput({
         <p className="text-xs text-rose-400/90">
           链接格式无效，请粘贴完整的抖音分享文本（短链 / 长链均可）
         </p>
+      )}
+
+      {onLoadTestVideo && (
+        <button
+          type="button"
+          onClick={onLoadTestVideo}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-400/5 px-3 py-1.5 text-xs text-amber-200 hover:border-amber-400/60 hover:bg-amber-400/10 disabled:opacity-40"
+        >
+          <FlaskConical className="size-3.5" />
+          加载测试视频（transcribe_test.mp4）
+        </button>
       )}
     </form>
   );

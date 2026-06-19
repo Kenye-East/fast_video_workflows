@@ -103,6 +103,48 @@ body::before {
   border-color: rgba(255, 255, 255, 0.06);
 }
 
+:where(
+  button:not(:disabled),
+  a[href],
+  label,
+  select:not(:disabled),
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])
+),
+:where(
+  button:not(:disabled),
+  a[href],
+  label,
+  select:not(:disabled),
+  summary,
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="menuitem"]:not([aria-disabled="true"]),
+  [role="option"]:not([aria-disabled="true"]),
+  [tabindex]:not([tabindex="-1"]):not([aria-disabled="true"])
+) * {
+  cursor: pointer !important;
+}
+
+:where(
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"],
+  [data-disabled="true"]
+),
+:where(
+  button:disabled,
+  select:disabled,
+  [aria-disabled="true"],
+  [data-disabled="true"]
+) * {
+  cursor: not-allowed !important;
+}
+
 /* ===== 工具类 ===== */
 @utility glass {
   background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.015) 100%);

@@ -1,0 +1,87 @@
+{
+  "createdAt": "2026-06-19T11:29:56.724Z",
+  "mode": "dry-run",
+  "video": "C:\\Users\\admin\\AppData\\Local\\Temp\\publish-d3gX2T\\avatars-H_XR2biIfP35ez5Mk-2gfw.mp4",
+  "cover": "C:\\Users\\admin\\AppData\\Local\\Temp\\cover-bbsb7L\\covers-9pjbqyupFKeaiVInZLzyIw.jpg",
+  "platforms": [
+    "douyin",
+    "xiaohongshu",
+    "bilibili"
+  ],
+  "results": [
+    {
+      "platform": "douyin",
+      "success": true,
+      "checks": {
+        "videoUploaded": true,
+        "uploadReady": true,
+        "cover": {
+          "ok": true,
+          "horizontal": true,
+          "vertical": true
+        },
+        "title": true,
+        "description": true,
+        "tagsLimit": {
+          "requested": 6,
+          "applied": 5,
+          "max": 5
+        },
+        "submitted": false
+      },
+      "inspection": {
+        "url": "https://creator.douyin.com/creator-micro/content/post/video?enter_from=publish_page",
+        "titleFound": true,
+        "descriptionFound": true,
+        "tagsFound": [
+          "AI口播",
+          "口播智能体",
+          "短视频制作",
+          "数字人克隆",
+          "爆款文案"
+        ],
+        "publishButtonVisible": true
+      },
+      "screenshot": "D:\\projects\\video_agent\\publish\\reports\\2026-06-19T11-27-12-909Z\\douyin.png"
+    },
+    {
+      "platform": "xiaohongshu",
+      "success": true,
+      "checks": {
+        "uploadPage": true,
+        "videoUploaded": true,
+        "uploadReady": true,
+        "title": true,
+        "description": true,
+        "topicTrailingSpace": true,
+        "cover": {
+          "ok": false,
+          "reason": "processing-timeout"
+        },
+        "submitted": false
+      },
+      "inspection": {
+        "url": "https://creator.xiaohongshu.com/publish/publish?from=homepage&target=video&openFilePicker=true",
+        "titleFound": true,
+        "descriptionFound": true,
+        "tagsFound": [
+          "AI口播",
+          "口播智能体",
+          "短视频制作",
+          "数字人克隆",
+          "爆款文案",
+          "零成本工具"
+        ],
+        "publishButtonVisible": false
+      },
+      "screenshot": "D:\\projects\\video_agent\\publish\\reports\\2026-06-19T11-27-12-909Z\\xiaohongshu.png"
+    },
+    {
+      "platform": "bilibili",
+      "success": false,
+      "checks": {},
+      "error": "page.waitForTimeout: Target page, context or browser has been closed",
+      "screenshot": "D:\\projects\\video_agent\\publish\\reports\\2026-06-19T11-27-12-909Z\\bilibili-failure.png"
+    }
+  ]
+}
